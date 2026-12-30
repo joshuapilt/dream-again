@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f4a5a">
+<title>Dream Again 2027</title>
+<style>
+:root{
+  --display:"Sitka Display","Sitka Heading","Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --body:Candara,Optima,"Gill Sans","Gill Sans Nova","Trebuchet MS",sans-serif;
+  --ink:#22333a; --soft:#53656b; --line:#cbd5d2; --field:#fff;
+}
+body{ /* start: first glow */
+  --sky1:#1f4a5a; --sky2:#a65a48; --sky3:#f6d2a0; --sun:#ffe3a8; --sunY:62%;
+  --h1:#6f7f73; --h2:#45625f; --h3:#264a4c; --hero:#fff8ea; --paper:#f7f5ee; --accent:#a4492c;
+}
+body.s1{--sky1:#0f2a38;--sky2:#2d5561;--sky3:#a9836f;--sun:#f3c08d;--sunY:88%;--h1:#38545a;--h2:#213f48;--h3:#132d37;--hero:#f6efe0;--paper:#eff3f1;--accent:#2c6472}
+body.s2{--sky1:#f0a585;--sky2:#f8c79b;--sky3:#fde6bd;--sun:#fff1c4;--sunY:52%;--h1:#c9977b;--h2:#94705f;--h3:#5b4b4a;--hero:#3a2023;--paper:#fcf5ec;--accent:#a4452f}
+body.s3{--sky1:#9fcfd8;--sky2:#d5e8dc;--sky3:#fbeec2;--sun:#ffd766;--sunY:22%;--h1:#a3bf93;--h2:#6c9a78;--h3:#3a6f5c;--hero:#173a3d;--paper:#f8f8ec;--accent:#2b6b52}
+*{box-sizing:border-box}
+html{scroll-padding-top:4rem}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.125rem/1.6 var(--body);transition:background-color .8s}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0 0 .8em}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+h1:focus{outline:none}
+
+/* sunrise */
+.hero{position:relative;overflow:hidden;min-height:25rem;color:var(--hero);background:linear-gradient(var(--sky1),var(--sky2) 58%,var(--sky3) 92%);transition:color .6s}
+.sun{position:absolute;right:15%;top:var(--sunY);width:8.5rem;height:8.5rem;border-radius:50%;background:var(--sun);box-shadow:0 0 4rem 1.5rem color-mix(in srgb,var(--sun) 55%,transparent),0 0 11rem 6rem color-mix(in srgb,var(--sun) 28%,transparent);transition:top 1.8s cubic-bezier(.2,.7,.2,1),background-color 1.2s}
+.hills{position:absolute;inset:auto 0 -1px;width:100%;height:9rem;display:block}
+.hills path{transition:fill 1.2s}
+.hero-in{position:relative;max-width:72rem;margin:auto;padding:1.25rem 2rem 9.5rem}
+nav{display:flex;flex-wrap:wrap;gap:.25rem 1.6rem;margin-bottom:3rem}
+nav a{color:inherit;text-decoration:none;padding:.35rem 0;border-bottom:2px solid transparent}
+nav a:hover,nav a[aria-current]{border-color:currentColor}
+nav a:focus-visible{outline-color:currentColor}
+.hero h1{font-size:clamp(2.6rem,6vw,4.6rem);max-width:13ch;letter-spacing:-.015em}
+.hero p{font-size:1.25rem;max-width:34rem;margin:1rem 0 0}
+
+main{max-width:72rem;margin:auto;padding:2.5rem 2rem 7rem}
+.cols{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:4rem;align-items:start}
+.side{position:sticky;top:1.5rem}
+h2{font-size:1.9rem;margin-bottom:1rem}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{padding:.6rem 0;border-top:1px solid var(--line);line-height:1.45;font-size:1.03rem;color:var(--soft)}
+.steps b{display:block;color:var(--ink);font:400 1.25rem var(--display)}
+
+main a:not(.sits a){color:var(--accent)}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;max-width:36rem;margin-bottom:3rem}
+label{display:block}
+.lab{display:block;font-weight:700;margin-bottom:.35rem}
+input[type=text],textarea{width:100%;background:var(--field);border:1px solid #9fb0ae;border-radius:.5rem;padding:.75rem .9rem}
+textarea{display:block;min-height:7rem;resize:vertical;line-height:1.6;overflow:hidden}
+.agree{margin:0 0 3rem;padding:0;list-style:none;max-width:42rem}
+.agree li{padding:.9rem 0;border-top:1px solid var(--line)}
+.agree b{font:400 1.35rem/1.3 var(--display);display:block}
+.sits{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-bottom:1.5rem}
+.sits a{display:block;color:var(--ink);text-decoration:none;background:var(--field);border:1px solid var(--line);border-radius:.75rem;padding:1.25rem;transition:border-color .2s,transform .2s}
+.sits a:hover{border-color:var(--accent);transform:translateY(-3px)}
+.sits b{font:400 1.5rem/1.2 var(--display);display:block;margin-bottom:.4rem}
+.note{color:var(--soft);max-width:42rem}
+
+.btn{background:var(--field);border:1px solid #9fb0ae;border-radius:2rem;padding:.55rem 1.2rem;cursor:pointer}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.on,.btn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.on:hover,.btn.main:hover{color:#fff;filter:brightness(1.1)}
+.row{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;margin-bottom:1.5rem}
+.cover{background:var(--field);border:1px solid var(--line);border-radius:1rem;padding:2.5rem;max-width:36rem}
+.q{padding:2.2rem 0;border-top:1px solid var(--line)}
+.q h3{font-size:1.65rem;max-width:30ch;margin-bottom:.5rem}
+.area{color:var(--accent);font-weight:700;margin:0 0 .3rem}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-top:1rem}
+.wide{grid-column:1/-1}
+.wide textarea{min-height:4.5rem}
+.walk{margin-top:1.5rem;padding:2.2rem;border-radius:1rem;background:color-mix(in srgb,var(--accent) 12%,var(--paper))}
+.walk h3{font-size:1.9rem;margin-bottom:.6rem}
+
+.sum section{margin-bottom:3rem;max-width:46rem}
+.sum h3{font-size:1.3rem;margin:1.8rem 0 .5rem;break-after:avoid}
+.sum .ans{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 .6rem}
+
+.bar{position:fixed;inset:auto 0 0;background:var(--paper);border-top:1px solid var(--line);padding:.55rem 2rem;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;font-size:1rem}
+.bar .btn{padding:.3rem .95rem}
+#status{margin-right:auto;color:var(--soft)}
+#status.bad{color:#a11d1d;font-weight:700}
+dialog{border:0;border-radius:1rem;padding:2rem;max-width:30rem;color:var(--ink);background:#fff}
+dialog::backdrop{background:#0f2a38aa}
+dialog .row{margin:1.2rem 0 0}
+
+@media(max-width:820px){
+  .hero-in{padding:1rem 1.2rem 8rem} nav{gap:.1rem 1.1rem;margin-bottom:2rem}
+  .hero p{max-width:26rem}
+  .sun{right:6%;width:5.5rem;height:5.5rem}
+  main{padding:2rem 1.2rem 9rem}
+  .cols,.boxes,.sits,.names{grid-template-columns:minmax(0,1fr)}
+  .cols{gap:2rem}.side{position:static}
+  main{padding-bottom:3rem}
+  .bar{position:static;padding:.9rem 1.2rem 1.5rem}.bar:has(.bad){position:fixed}#status{width:100%}
+  .phone .side{order:2}
+  .cover,.walk{padding:1.5rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+  .hero,.bar,.noprint{display:none!important}
+  body{background:#fff;color:#000;font-size:11.5pt} main{padding:0;max-width:none}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="sun"></div>
+  <svg class="hills" viewBox="0 0 1200 150" preserveAspectRatio="none" aria-hidden="true">
+    <path style="fill:var(--h1)" d="M0 70C160 20 300 25 470 62S800 95 960 45 1130 30 1200 48V150H0Z"/>
+    <path style="fill:var(--h2)" d="M0 98C180 112 290 60 480 82S760 128 930 92 1120 78 1200 95V150H0Z"/>
+    <path style="fill:var(--h3)" d="M0 122C220 88 380 132 600 122S960 105 1200 130V150H0Z"/>
+  </svg>
+  <div class="hero-in">
+    <nav id="nav" aria-label="Pages"></nav>
+    <h1 id="title" tabindex="-1"></h1>
+    <p id="intro"></p>
+  </div>
+</header>
+<main id="main"></main>
+<div class="bar">
+  <span id="status" role="status"></span>
+  <button class="btn" id="save">Save a backup</button>
+  <button class="btn" id="load">Load a backup</button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<dialog id="add" aria-labelledby="addT">
+  <h2 id="addT">Add answers from a phone</h2>
+  <p>Choose the file that was sent to you, or paste the copied answers below. They stay hidden until you choose Share together.</p>
+  <div class="row"><button class="btn main" id="addFile">Choose the file</button></div>
+  <label><span class="lab">Or paste here</span><textarea id="addText"></textarea></label>
+  <p id="addMsg" role="alert"></p>
+  <div class="row"><button class="btn" id="addPaste">Add pasted answers</button><button class="btn" id="addNo">Cancel</button></div>
+  <input type="file" id="addPick" accept=".txt,text/plain" hidden>
+</dialog>
+<dialog id="dlg" aria-labelledby="dlgT">
+  <h2 id="dlgT"></h2><p id="dlgP"></p>
+  <div class="row"><button class="btn main" id="dlgYes"></button><button class="btn" id="dlgNo">Cancel</button></div>
+</dialog>
+
+<script>
+"use strict";
+/* ============================================================
+   THE QUESTIONS. Edit the wording here.
+   {other}  becomes the other person's name while writing,
+            and "each other" while sharing.
+   hint     small helper line (optional)
+   parts    splits the "together" box into smaller ones (optional)
+   together:true   answered together only, no private writing
+   Leave each id as it is: answers are saved against it.
+   ============================================================ */
+const AREAS = ["Us", "Family", "Faith", "Work and money", "Health and rest", "Fun and adventure"];
+const SITS = [
+  { id:"s1", nav:"1. Closing", title:"Closing the chapter",
+    intro:"A gentle look back at the year that was, so you can set it down and turn toward what's next.",
+    questions:[
+      {id:"s1q1", q:"What from this past year are you most grateful for, big or small?"},
+      {id:"s1q2", q:"What was hardest for you this year?", hint:"Share as much or as little as you want."},
+      {id:"s1q3", q:"Where did you see God carry you both?", hint:"It's okay if some of it still doesn't make sense."},
+      {id:"s1q4", q:"What did you see in {other} this year that you're thankful for?"},
+      {id:"s1q5", q:"What would you like to leave behind in 2026?"},
+      {id:"s1q6", q:"What do you want to carry with you into 2027?"},
+      {id:"s1q7", q:"When have you felt most alive, rested or like yourself?", hint:"Any time in your life, not only this year."},
+      {id:"s1q8", q:"What's a dream you once had that you'd love to pick up again?"}
+    ],
+    walk:"What are you looking forward to, even a little?" },
+  { id:"s2", nav:"2. Dreaming", title:"Dreaming again",
+    intro:"Five to ten years from now. Nothing here has to be practical, and nothing here is a promise.",
+    questions:[
+      {id:"s2q1", q:"Picture an ordinary Tuesday, ten years from now, that you would love. What does the day hold?", hint:"Where are you? Who's there? What can you see and smell?"},
+      {id:"s2q2", area:"Us", q:"What do you hope your marriage feels like? What do you do more of together?"},
+      {id:"s2q3", area:"Family", q:"What do you hope the kids remember about growing up in your home?", hint:"And what do you hope for with your wider family?"},
+      {id:"s2q4", area:"Faith", q:"What do you sense God stirring in you?", hint:"What would you love your family's faith to look like?"},
+      {id:"s2q5", area:"Work and money", q:"If work went really well, what would it make possible?", hint:"What would you love to build, do or give?"},
+      {id:"s2q6", area:"Health and rest", q:"What does a healthy, rested you look like?"},
+      {id:"s2q7", area:"Fun and adventure", q:"What's on your list?", hint:"Places to go, experiences to have, things to learn or make."},
+      {id:"s2q8", q:"If nothing were holding you back, what would you want to try?"}
+    ],
+    walk:"Which of the dreams you heard today excited you most?" },
+  { id:"s3", nav:"3. This year", title:"Hello, 2027",
+    intro:"Bring a few of those dreams close enough to touch. A few is plenty.",
+    lookBack:true,
+    questions:[
+      {id:"s3q1", q:"Which three dreams matter most to move toward this year?", hint:"Each pick your own three first, then choose together."},
+      {id:"s3q2", q:"What word, theme or verse would you choose for 2027?"},
+      {id:"s3q3", q:"What's one thing you'd love to be true by December 2027?", hint:"Think about each area of life. Leave any of them blank.", parts:AREAS},
+      {id:"s3q4", q:"What's one small first step you could take in the next 30 days?", hint:"Small enough that it feels easy. You don't need one for everything.", parts:AREAS, together:true},
+      {id:"s3q5", q:"What rhythms would you love to have?", hint:"Date nights, rest, holidays, time with wider family.", parts:["Every week","Every month","Once a year"]},
+      {id:"s3q6", q:"What could you stop, or say no to, to make room?"},
+      {id:"s3q7", q:"What support from {other} would mean the most this year?"},
+      {id:"s3q8", q:"When will you check back in on all this?", hint:"Pick real dates, and somewhere nice to do it.", together:true}
+    ],
+    walk:"Pray over the year ahead as you walk, then go and celebrate." }
+];
+
+/* Opened from a web link, this is the phone version: one person's private
+   pages (the one who shares first). Opened as a file, it's the laptop version. */
+const PHONE = location.protocol.startsWith("http");
+
+/* ---------- saved data ---------- */
+const KEY = "dream-again-2027";
+const blank = () => ({app:KEY, names:{a:"", b:""}, answers:{}, backedUp:""});
+function clean(d){
+  if(!d || d.app !== KEY || typeof d.answers !== "object" || !d.answers) return null;
+  const s = blank();
+  s.names.a = String(d.names?.a ?? ""); s.names.b = String(d.names?.b ?? "");
+  for(const k in d.answers) if(typeof d.answers[k] === "string") s.answers[k] = d.answers[k];
+  s.backedUp = String(d.backedUp ?? "");
+  return s;
+}
+let state = blank(), offlineReady = false;
+try{ state = clean(JSON.parse(localStorage.getItem(KEY))) || state; }catch(e){}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); status(); }
+  catch(e){ status("Not saving in this browser. Use Save a backup before you close this page.", true); }
+}
+function status(msg, bad){
+  const el = $("status");
+  el.textContent = msg || "Saved on this " + (PHONE ? "phone. " : "computer. ") + (offlineReady ? "Ready to use without internet. " : "") + (state.backedUp ? "Last backup: " + state.backedUp + "." : "No backup yet.");
+  el.classList.toggle("bad", !!bad);
+}
+
+/* ---------- helpers ---------- */
+function $(id){ return document.getElementById(id); }
+function h(tag, props, ...kids){
+  const el = document.createElement(tag);
+  for(const k in props||{}) k in el ? el[k] = props[k] : el.setAttribute(k, props[k]);
+  el.append(...kids.flat(Infinity).filter(x => x != null && x !== false));
+  return el;
+}
+const name = w => state.names[w].trim() || (w === "a" ? "First to share" : "Second to share");
+const val = k => (state.answers[k] || "").trim();
+const words = (q, w) => q.replaceAll("{other}", w ? name(w === "a" ? "b" : "a") : "each other");
+function grow(t){ t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }
+function box(key, label, wide){
+  const t = h("textarea", {value: state.answers[key] || "", oninput(){ state.answers[key] = t.value; save(); grow(t); }});
+  return h("label", {className: wide ? "wide" : ""}, h("span", {className:"lab"}, label), t);
+}
+const btn = (label, onclick, cls="") => h("button", {className:"btn "+cls, type:"button", onclick}, label);
+function ask(title, text, yes, fn){
+  $("dlgT").textContent = title; $("dlgP").textContent = text; $("dlgYes").textContent = yes;
+  $("dlgYes").onclick = () => { $("dlg").close(); fn(); };
+  $("dlgNo").hidden = yes === "OK";
+  $("dlg").showModal();
+}
+$("dlgNo").onclick = () => $("dlg").close();
+
+/* ---------- pages ---------- */
+let mode = null, covered = false, summaryOpen = false;
+const view = () => { const v = location.hash.slice(1); return SITS.some(s => s.id === v) || v === "all" ? v : "home"; };
+
+function render(){
+  const v = view(), sit = SITS.find(s => s.id === v);
+  document.body.className = v + (PHONE ? " phone" : "");
+  $("nav").replaceChildren(...[["home","Start"], ...SITS.map(s => [s.id, s.nav]), ["all","Everything"]].map(([id, label]) => {
+    const a = h("a", {href:"#"+id}, label); if(id === v) a.setAttribute("aria-current","page"); return a; }));
+  $("title").textContent = sit ? sit.title : v === "all" ? "Everything you dreamed" : "Dream again";
+  $("intro").textContent = sit ? sit.intro : v === "all" ? PHONE ? "Everything you've written on this phone." : "All your answers in one place, ready to plan from." : "Three unhurried conversations about where you've been, where you'd love to go, and what 2027 could hold.";
+  $("main").replaceChildren(...(sit ? sitPage(sit) : v === "all" ? allPage() : homePage()));
+  document.querySelectorAll("textarea").forEach(grow);
+}
+
+function homePage(){
+  const field = (w, label) => { const i = h("input", {type:"text", value:state.names[w], autocomplete:"off", oninput(){ state.names[w] = i.value; save(); first.textContent = lead(); }});
+    return h("label", {}, h("span", {className:"lab"}, label), i); };
+  const lead = () => name("a") + " shares first.";
+  const first = h("b", {}, lead());
+  const li = (b, t) => h("li", {}, typeof b === "string" ? h("b", {}, b) : b, t);
+  return [
+    h("h2", {}, "Who's dreaming?"),
+    h("div", {className:"names"}, PHONE ? [field("a","Your name"), field("b","Your partner's name")] : [field("a","Shares first"), field("b","Shares second")]),
+    h("h2", {}, "How we do this"),
+    h("ul", {className:"agree"},
+      li(first, "You can swap for any question, any time."),
+      li("Start with what you love.", "When you respond, begin with something you loved about what you just heard."),
+      li("Dream first, plan later.", "In the first two sits there are no budgets, no “how would we”, no “is that realistic”. That has its own place in the third."),
+      li("You can always pass.", "Or say “just hear this one”, and the other person simply listens.")),
+    h("h2", {}, "The three sits"),
+    h("div", {className:"sits"}, SITS.map(s => h("a", {href:"#"+s.id}, h("b", {}, s.title), s.intro))),
+    h("p", {className:"note"}, "Allow an hour and a half to two hours for each, on different days. Only have time for two? Bring the last two questions of the first sit into the second, and keep the third for its own day.")
+  ];
+}
+
+function setMode(m){ mode = m; covered = true; render(); toMain(); $("main").querySelector(".cover .btn").focus({preventScroll:true}); }
+const toMain = () => $("main").scrollIntoView();
+
+function sitPage(sit){
+  const steps = [["Pray","Open together."],["Write","20 to 30 minutes each, privately, on your own device or taking turns on one."],
+    ["Share", "One question at a time. " + name("a") + " first, then " + name("b") + "."],["Agree","Note anything you want to take from it together."],
+    ["Close","Each say one thing you loved hearing."],["Walk","Head out with the walking question."]];
+  const side = h("aside", {className:"side"}, h("h2", {}, "How this sit flows"),
+    h("ol", {className:"steps"}, steps.map(([b,t]) => h("li", {}, h("b", {}, b), t))));
+  const tab = (m, label) => { const b = btn(label, () => setMode(m), mode === m ? "on" : ""); b.setAttribute("aria-pressed", mode === m); return b; };
+  if(PHONE) return [h("div", {className:"cols"}, side, phoneSit(sit))];
+  const body = h("div", {}, h("div", {className:"row"}, tab("a", name("a")+" writes"), tab("b", name("b")+" writes"), tab("share","Share together")));
+
+  if(!mode){
+    body.append(h("h2", {}, "Pray first. Then choose who's writing."),
+      h("p", {className:"note"}, "Your answers stay hidden from each other until you choose Share together. If eight questions feels like a lot, pick the four that speak to you and leave the rest."));
+    if(sit.lookBack) body.append(h("p", {}, h("a", {href:"#all"}, "Look back over what you've dreamed so far"), " before you start."));
+    body.append(h("div", {className:"cover"}, h("h2", {}, "Did someone write on their phone?"),
+      h("p", {}, "Add their answers here once they've sent them to you. They'll stay hidden until you share."), btn("Add answers from a phone", openAdd)));
+  } else if(covered){
+    const who = mode === "share" ? null : name(mode), other = who && name(mode === "a" ? "b" : "a");
+    body.append(h("div", {className:"cover"},
+      h("h2", {}, who ? "Over to " + who : "Have you both finished writing?"),
+      h("p", {}, who ? "The next page shows what " + who + " has written. " + other + "'s answers stay hidden." : "The next page shows both sets of answers, side by side."),
+      btn(who ? "I'm " + who : "Yes, let's share", () => { covered = false; render(); toMain(); }, "main")));
+  } else if(mode === "share"){
+    body.append(h("p", {className:"note"}, name("a") + " shares first, then " + name("b") + ". Start your response with “What I love about that is…”"));
+    sit.questions.forEach(q => body.append(question(q, null,
+      !q.together && box(q.id+".a", name("a")), !q.together && box(q.id+".b", name("b")),
+      q.parts ? [h("p", {className:"area wide"}, "Together"), q.parts.map((p,i) => box(q.id+".t"+i, p))] : box(q.id+".t", "Together", true))));
+    body.append(question({q:"What's one thing you loved hearing today?"}, null, box(sit.id+"close.a", name("a")), box(sit.id+"close.b", name("b"))),
+      h("div", {className:"walk"}, h("p", {className:"area"}, "For your walk"), h("h3", {}, sit.walk), box(sit.id+"walk.t", "Anything worth remembering from the walk", true)),
+      h("p", {className:"note", style:"margin-top:1.5rem"}, "Before you close the laptop, save a backup using the button below."));
+  } else {
+    body.append(h("p", {className:"note"}, "Just for you, for now. Skip anything you like. There are no wrong answers and spelling doesn't count."));
+    if(sit.lookBack) body.append(h("p", {className:"note"}, "Two of this sit's questions are for answering together, so you'll see those when you share."));
+    sit.questions.filter(q => !q.together).forEach(q => body.append(question(q, mode, box(q.id+"."+mode, name(mode), true))));
+    body.append(h("div", {className:"row"}, btn("I'm done, hide my answers", () => { mode = null; render(); toMain(); }, "main")));
+  }
+  return [h("div", {className:"cols"}, side, body)];
+}
+function phoneSit(sit){
+  const body = h("div", {}, h("p", {className:"note"}, "Just for you, for now. Nothing leaves this phone until you send it. Skip anything you like, and if eight questions feels like a lot, pick the four that speak to you."));
+  if(sit.lookBack) body.append(h("p", {}, h("a", {href:"#all"}, "Look back over what you've written so far")),
+    h("p", {className:"note"}, "Two more questions are for answering together on the laptop."));
+  sit.questions.filter(q => !q.together).forEach(q => body.append(question(q, "a", box(q.id+".a", "Your answer", true))));
+  const msg = h("p", {className:"note", role:"status"});
+  body.append(h("div", {className:"cover"}, h("h2", {}, "Ready to share?"),
+    h("p", {}, "This sends only your answers from “" + sit.title + "” to the laptop. You can add to them and send again any time."),
+    h("div", {className:"row"}, btn("Send my answers", () => sendAnswers(sit, msg), "main"),
+      btn("Copy instead", async () => { msg.textContent = await copyText(pack(sit)) ? "Copied. Paste it into a message to the laptop." : "Couldn't copy. Try Send my answers."; })), msg));
+  return body;
+}
+
+/* ---------- phone to laptop ----------
+   One sit from one person, encoded so it can't be read at a glance in a
+   message preview. This is not encryption. */
+const MARK = "DREAMAGAIN1:";
+function pack(sit){
+  const answers = {};
+  for(const k in state.answers) if(k.startsWith(sit.id) && k.endsWith(".a") && val(k)) answers[k] = state.answers[k];
+  const bytes = new TextEncoder().encode(JSON.stringify({sit:sit.id, name:state.names.a.trim(), answers}));
+  return MARK + btoa(Array.from(bytes, b => String.fromCharCode(b)).join("")) + ":END";
+}
+function unpack(text){
+  const m = text.replace(/\s/g, "").match(/DREAMAGAIN1:([A-Za-z0-9+/=]+):END/); if(!m) return null;
+  try{
+    const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]), c => c.charCodeAt(0))));
+    const sit = SITS.find(s => s.id === d.sit); if(!sit) return null;
+    const answers = {};
+    sit.questions.forEach(q => { const k = q.id + ".a"; if(typeof d.answers[k] === "string") answers[k] = d.answers[k]; });
+    return {sit, name:String(d.name || ""), answers};
+  }catch(e){ return null; }
+}
+async function sendAnswers(sit, msg){
+  const text = pack(sit), file = new File([text], "dream-again-" + sit.id.replace("s","sit-") + ".txt", {type:"text/plain"});
+  if(navigator.canShare?.({files:[file]})){
+    try{ await navigator.share({files:[file]}); msg.textContent = "Handed over to your sharing app."; return; }
+    catch(e){ if(e.name === "AbortError"){ msg.textContent = "Not sent. Your answers are still here."; return; } }
+  }
+  download(file, file.name); msg.textContent = "Saved to your Downloads as " + file.name + ". Attach it to a message to the laptop.";
+}
+function openAdd(){ $("addText").value = ""; $("addMsg").textContent = ""; $("add").showModal(); }
+function receive(text){
+  const d = unpack(text);
+  if(!d){ $("addMsg").textContent = "Those don't look like complete Dream Again answers. Try sending them again, or use the file instead."; return; }
+  const keys = d.sit.questions.map(q => q.id + ".a");
+  const put = () => {
+    keys.forEach(k => delete state.answers[k]); Object.assign(state.answers, d.answers);
+    if(!state.names.a.trim()) state.names.a = d.name;
+    mode = null; save(); render();
+    ask("Answers added", name("a") + "'s answers for “" + d.sit.title + "” are in, and hidden until you choose Share together.", "OK", () => {});
+  };
+  $("add").close();
+  if(keys.some(k => val(k) && val(k) !== (d.answers[k] || "").trim()))
+    ask("Replace the earlier answers?", "There are already answers from " + name("a") + " for “" + d.sit.title + "” here. The new ones will replace them.", "Replace them", put);
+  else put();
+}
+$("addFile").onclick = () => $("addPick").click();
+$("addPick").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if(f) receive(await f.text()); };
+$("addPaste").onclick = () => receive($("addText").value);
+$("addNo").onclick = () => $("add").close();
+
+function question(q, who, ...boxes){
+  return h("section", {className:"q"}, q.area && h("p", {className:"area"}, q.area), h("h3", {}, words(q.q, who)),
+    q.hint && h("p", {className:"note"}, q.hint), h("div", {className:"boxes"}, boxes));
+}
+
+/* ---------- everything ---------- */
+function collect(){
+  return SITS.map(s => ({title:s.title, items:[
+    ...s.questions.map(q => ({q:(q.area ? q.area + ": " : "") + words(q.q), a:[
+      [name("a"), val(q.id+".a")], [name("b"), val(q.id+".b")],
+      ...(q.parts ? q.parts.map((p,i) => ["Together, " + p.toLowerCase(), val(q.id+".t"+i)]) : [["Together", val(q.id+".t")]])]})),
+    {q:"What's one thing you loved hearing today?", a:[[name("a"), val(s.id+"close.a")],[name("b"), val(s.id+"close.b")]]},
+    {q:"Walk: " + s.walk, a:[["From the walk", val(s.id+"walk.t")]]}
+  ].map(i => ({q:i.q, a:i.a.filter(x => x[1])})).filter(i => i.a.length)})).filter(s => s.items.length);
+}
+function asText(){
+  return "DREAM AGAIN 2027\n" + name("a") + " and " + name("b") + "\n\n" + collect().map(s =>
+    "== " + s.title + " ==\n\n" + s.items.map(i => i.q + "\n" + i.a.map(([w,t]) => w + ": " + t).join("\n")).join("\n\n")).join("\n\n\n");
+}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }
+  catch(e){ const t = h("textarea", {value:text}); document.body.append(t); t.select(); const ok = document.execCommand("copy"); t.remove(); return ok; }
+}
+async function copy(b){
+  b.textContent = await copyText(asText()) ? "Copied" : "Couldn't copy. Try Print instead."; setTimeout(() => b.textContent = "Copy as text", 2500);
+}
+function allPage(){
+  if(!summaryOpen && !PHONE) return [h("div", {className:"cover"}, h("h2", {}, "Ready to see it all?"),
+    h("p", {}, "This page shows everything you've both written, including answers you haven't shared yet."),
+    btn("Show everything", () => { summaryOpen = true; render(); }, "main"))];
+  const data = collect();
+  if(!data.length) return [h("p", {}, "Nothing here yet. Your answers will gather on this page as you write them.")];
+  return [h("div", {className:"row noprint"}, btn("Print or save as PDF", () => print(), "main"), btn("Copy as text", e => copy(e.target))),
+    h("div", {className:"sum"}, data.map(s => h("section", {}, h("h2", {}, s.title),
+      s.items.map(i => h("div", {}, h("h3", {}, i.q), i.a.map(([w,t]) => h("p", {className:"ans"}, h("b", {}, w + ": "), t)))))))];
+}
+
+/* ---------- backup ---------- */
+$("save").onclick = () => {
+  const d = new Date(), p = n => String(n).padStart(2,"0");
+  state.backedUp = d.toLocaleString([], {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"}); save();
+  download(new Blob([JSON.stringify(state, null, 2)], {type:"application/json"}), `dream-again-backup-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.json`);
+};
+function download(blob, filename){
+  const url = URL.createObjectURL(blob);
+  h("a", {href:url, download:filename}).click();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+$("load").onclick = () => $("file").click();
+$("file").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if(!f) return;
+  let d = null; try{ d = clean(JSON.parse(await f.text())); }catch(err){}
+  if(!d) return ask("That isn't a Dream Again backup", "Look for a file starting with “dream-again-backup”, usually in your Downloads folder. Nothing has changed.", "OK", () => {});
+  const put = () => { state = d; mode = null; summaryOpen = false; save(); render(); };
+  if(!Object.values(state.answers).some(x => x.trim())) return put();
+  ask("Replace what's here now?", "Loading this backup replaces every answer currently on this page. If you're unsure, cancel and save a backup first.", "Replace with backup", put);
+};
+
+addEventListener("hashchange", () => { mode = null; covered = false; summaryOpen = false; render(); scrollTo(0,0); $("title").focus({preventScroll:true}); });
+addEventListener("storage", e => { if(e.key === KEY && e.newValue){ try{ state = clean(JSON.parse(e.newValue)) || state; render(); status(); }catch(x){} } });
+addEventListener("resize", () => document.querySelectorAll("textarea").forEach(grow));
+render(); save();
+
+if(PHONE){
+  document.head.append(h("link", {rel:"manifest", href:"manifest.webmanifest"}));
+  navigator.storage?.persist?.();
+  navigator.serviceWorker?.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => { offlineReady = true; save(); }).catch(() => {});
+}
+</script>
+</body>
+</html>
