@@ -100,7 +100,7 @@ dialog .row{margin:1.2rem 0 0}
   .cols{gap:2rem}.side{position:static}
   main{padding-bottom:3rem}
   .bar{position:static;padding:.9rem 1.2rem 1.5rem}.bar:has(.bad){position:fixed}#status{width:100%}
-  .phone .side{order:2}
+  .side{order:2}
   .cover,.walk{padding:1.5rem}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -132,7 +132,7 @@ dialog .row{margin:1.2rem 0 0}
   <input type="file" id="file" accept=".json,application/json" hidden>
 </div>
 <dialog id="add" aria-labelledby="addT">
-  <h2 id="addT">Add answers from a phone</h2>
+  <h2 id="addT"></h2>
   <p>Choose the file that was sent to you, or paste the copied answers below. They stay hidden until you choose Share together.</p>
   <div class="row"><button class="btn main" id="addFile">Choose the file</button></div>
   <label><span class="lab">Or paste here</span><textarea id="addText"></textarea></label>
@@ -200,18 +200,18 @@ const SITS = [
     walk:"Pray over the year ahead as you walk, then go and celebrate." }
 ];
 
-/* Opened from a web link, this is the phone version: one person's private
-   pages (the one who shares first). Opened as a file, it's the laptop version. */
-const PHONE = location.protocol.startsWith("http");
+/* Opened from the web link, the page also keeps a copy for offline use. */
+const WEB = location.protocol.startsWith("http");
 
 /* ---------- saved data ---------- */
 const KEY = "dream-again-2027";
-const blank = () => ({app:KEY, names:{a:"", b:""}, answers:{}, backedUp:""});
+const blank = () => ({app:KEY, me:"", names:{a:"", b:""}, answers:{}, backedUp:""});
 function clean(d){
   if(!d || d.app !== KEY || typeof d.answers !== "object" || !d.answers) return null;
   const s = blank();
   s.names.a = String(d.names?.a ?? ""); s.names.b = String(d.names?.b ?? "");
   for(const k in d.answers) if(typeof d.answers[k] === "string") s.answers[k] = d.answers[k];
+  s.me = d.me === "a" || d.me === "b" ? d.me : "";
   s.backedUp = String(d.backedUp ?? "");
   return s;
 }
@@ -223,7 +223,7 @@ function save(){
 }
 function status(msg, bad){
   const el = $("status");
-  el.textContent = msg || "Saved on this " + (PHONE ? "phone. " : "computer. ") + (offlineReady ? "Ready to use without internet. " : "") + (state.backedUp ? "Last backup: " + state.backedUp + "." : "No backup yet.");
+  el.textContent = msg || "Saved on this device. " + (offlineReady ? "Ready to use without internet. " : "") + (state.backedUp ? "Last backup: " + state.backedUp + "." : "No backup yet.");
   el.classList.toggle("bad", !!bad);
 }
 
@@ -237,6 +237,8 @@ function h(tag, props, ...kids){
 }
 const name = w => state.names[w].trim() || (w === "a" ? "First to share" : "Second to share");
 const val = k => (state.answers[k] || "").trim();
+const other = () => state.me === "a" ? "b" : "a";
+const hasOther = sit => sit.questions.some(q => val(q.id + "." + other()));
 const words = (q, w) => q.replaceAll("{other}", w ? name(w === "a" ? "b" : "a") : "each other");
 function grow(t){ t.style.height = "auto"; t.style.height = t.scrollHeight + 2 + "px"; }
 function box(key, label, wide){
@@ -253,29 +255,31 @@ function ask(title, text, yes, fn){
 $("dlgNo").onclick = () => $("dlg").close();
 
 /* ---------- pages ---------- */
-let mode = null, covered = false, summaryOpen = false;
+let mode = "mine", covered = false, summaryOpen = false;
 const view = () => { const v = location.hash.slice(1); return SITS.some(s => s.id === v) || v === "all" ? v : "home"; };
 
 function render(){
   const v = view(), sit = SITS.find(s => s.id === v);
-  document.body.className = v + (PHONE ? " phone" : "");
+  document.body.className = v;
   $("nav").replaceChildren(...[["home","Start"], ...SITS.map(s => [s.id, s.nav]), ["all","Everything"]].map(([id, label]) => {
     const a = h("a", {href:"#"+id}, label); if(id === v) a.setAttribute("aria-current","page"); return a; }));
   $("title").textContent = sit ? sit.title : v === "all" ? "Everything you dreamed" : "Dream again";
-  $("intro").textContent = sit ? sit.intro : v === "all" ? PHONE ? "Everything you've written on this phone." : "All your answers in one place, ready to plan from." : "Three unhurried conversations about where you've been, where you'd love to go, and what 2027 could hold.";
+  $("intro").textContent = sit ? sit.intro : v === "all" ? "All the answers on this device, in one place." : "Three unhurried conversations about where you've been, where you'd love to go, and what 2027 could hold.";
   $("main").replaceChildren(...(sit ? sitPage(sit) : v === "all" ? allPage() : homePage()));
   document.querySelectorAll("textarea").forEach(grow);
 }
 
 function homePage(){
-  const field = (w, label) => { const i = h("input", {type:"text", value:state.names[w], autocomplete:"off", oninput(){ state.names[w] = i.value; save(); first.textContent = lead(); }});
+  const field = (w, label) => { const i = h("input", {type:"text", value:state.names[w], autocomplete:"off", oninput(){ state.names[w] = i.value; save(); first.textContent = lead(); who.replaceWith(who = whoPicker()); }});
     return h("label", {}, h("span", {className:"lab"}, label), i); };
   const lead = () => name("a") + " shares first.";
   const first = h("b", {}, lead());
+  let who = whoPicker();
   const li = (b, t) => h("li", {}, typeof b === "string" ? h("b", {}, b) : b, t);
   return [
     h("h2", {}, "Who's dreaming?"),
-    h("div", {className:"names"}, PHONE ? [field("a","Your name"), field("b","Your partner's name")] : [field("a","Shares first"), field("b","Shares second")]),
+    h("div", {className:"names"}, field("a","Shares first"), field("b","Shares second")),
+    who,
     h("h2", {}, "How we do this"),
     h("ul", {className:"agree"},
       li(first, "You can swap for any question, any time."),
@@ -288,78 +292,75 @@ function homePage(){
   ];
 }
 
-function setMode(m){ mode = m; covered = true; render(); toMain(); $("main").querySelector(".cover .btn").focus({preventScroll:true}); }
+function whoPicker(){
+  const pick = w => { const b = btn("I'm " + name(w), () => { state.me = w; mode = "mine"; save(); render(); }, state.me === w ? "on" : ""); b.setAttribute("aria-pressed", state.me === w); return b; };
+  const named = state.names.a.trim() && state.names.b.trim();
+  return h("div", {style:"margin-bottom:2.5rem"}, h("h2", {}, "Whose device is this?"),
+    named ? h("div", {className:"row"}, pick("a"), pick("b")) : h("p", {className:"note"}, "Fill in both names above first. Use the same order on both devices."));
+}
 const toMain = () => $("main").scrollIntoView();
+function setMode(m){ mode = m; covered = m === "share"; render(); toMain(); }
 
 function sitPage(sit){
-  const steps = [["Pray","Open together."],["Write","20 to 30 minutes each, privately, on your own device or taking turns on one."],
+  if(!state.me) return state.names.a.trim() && state.names.b.trim() ? [whoPicker()] : [h("p", {}, h("a", {href:"#home"}, "Start by adding your names"))];
+  const steps = [["Pray","Open together."],["Write","20 to 30 minutes, privately, each on your own device."],
+    ["Send","One of you sends your answers to the other's device."],
     ["Share", "One question at a time. " + name("a") + " first, then " + name("b") + "."],["Agree","Note anything you want to take from it together."],
     ["Close","Each say one thing you loved hearing."],["Walk","Head out with the walking question."]];
   const side = h("aside", {className:"side"}, h("h2", {}, "How this sit flows"),
     h("ol", {className:"steps"}, steps.map(([b,t]) => h("li", {}, h("b", {}, b), t))));
   const tab = (m, label) => { const b = btn(label, () => setMode(m), mode === m ? "on" : ""); b.setAttribute("aria-pressed", mode === m); return b; };
-  if(PHONE) return [h("div", {className:"cols"}, side, phoneSit(sit))];
-  const body = h("div", {}, h("div", {className:"row"}, tab("a", name("a")+" writes"), tab("b", name("b")+" writes"), tab("share","Share together")));
-
-  if(!mode){
-    body.append(h("h2", {}, "Pray first. Then choose who's writing."),
-      h("p", {className:"note"}, "Your answers stay hidden from each other until you choose Share together. If eight questions feels like a lot, pick the four that speak to you and leave the rest."));
-    if(sit.lookBack) body.append(h("p", {}, h("a", {href:"#all"}, "Look back over what you've dreamed so far"), " before you start."));
-    body.append(h("div", {className:"cover"}, h("h2", {}, "Did someone write on their phone?"),
-      h("p", {}, "Add their answers here once they've sent them to you. They'll stay hidden until you share."), btn("Add answers from a phone", openAdd)));
-  } else if(covered){
-    const who = mode === "share" ? null : name(mode), other = who && name(mode === "a" ? "b" : "a");
-    body.append(h("div", {className:"cover"},
-      h("h2", {}, who ? "Over to " + who : "Have you both finished writing?"),
-      h("p", {}, who ? "The next page shows what " + who + " has written. " + other + "'s answers stay hidden." : "The next page shows both sets of answers, side by side."),
-      btn(who ? "I'm " + who : "Yes, let's share", () => { covered = false; render(); toMain(); }, "main")));
-  } else if(mode === "share"){
-    body.append(h("p", {className:"note"}, name("a") + " shares first, then " + name("b") + ". Start your response with “What I love about that is…”"));
-    sit.questions.forEach(q => body.append(question(q, null,
-      !q.together && box(q.id+".a", name("a")), !q.together && box(q.id+".b", name("b")),
-      q.parts ? [h("p", {className:"area wide"}, "Together"), q.parts.map((p,i) => box(q.id+".t"+i, p))] : box(q.id+".t", "Together", true))));
-    body.append(question({q:"What's one thing you loved hearing today?"}, null, box(sit.id+"close.a", name("a")), box(sit.id+"close.b", name("b"))),
-      h("div", {className:"walk"}, h("p", {className:"area"}, "For your walk"), h("h3", {}, sit.walk), box(sit.id+"walk.t", "Anything worth remembering from the walk", true)),
-      h("p", {className:"note", style:"margin-top:1.5rem"}, "Before you close the laptop, save a backup using the button below."));
-  } else {
-    body.append(h("p", {className:"note"}, "Just for you, for now. Skip anything you like. There are no wrong answers and spelling doesn't count."));
-    if(sit.lookBack) body.append(h("p", {className:"note"}, "Two of this sit's questions are for answering together, so you'll see those when you share."));
-    sit.questions.filter(q => !q.together).forEach(q => body.append(question(q, mode, box(q.id+"."+mode, name(mode), true))));
-    body.append(h("div", {className:"row"}, btn("I'm done, hide my answers", () => { mode = null; render(); toMain(); }, "main")));
-  }
+  const body = h("div", {}, h("div", {className:"row"}, tab("mine","My answers"), tab("share","Share together")));
+  if(mode === "mine") writing(sit, body);
+  else if(!hasOther(sit)) body.append(h("div", {className:"cover"}, h("h2", {}, "Bring your answers together"),
+    h("p", {}, "To share on this device, add " + name(other()) + "'s answers here. Or send yours to " + name(other()) + " and share on their device instead."),
+    btn("Add " + name(other()) + "'s answers", openAdd, "main")));
+  else if(covered) body.append(h("div", {className:"cover"}, h("h2", {}, "Ready to share?"),
+    h("p", {}, "The next page shows both sets of answers, side by side."),
+    btn("Yes, let's share", () => { covered = false; render(); toMain(); }, "main")));
+  else sharing(sit, body);
   return [h("div", {className:"cols"}, side, body)];
 }
-function phoneSit(sit){
-  const body = h("div", {}, h("p", {className:"note"}, "Just for you, for now. Nothing leaves this phone until you send it. Skip anything you like, and if eight questions feels like a lot, pick the four that speak to you."));
-  if(sit.lookBack) body.append(h("p", {}, h("a", {href:"#all"}, "Look back over what you've written so far")),
-    h("p", {className:"note"}, "Two more questions are for answering together on the laptop."));
-  sit.questions.filter(q => !q.together).forEach(q => body.append(question(q, "a", box(q.id+".a", "Your answer", true))));
-  const msg = h("p", {className:"note", role:"status"});
-  body.append(h("div", {className:"cover"}, h("h2", {}, "Ready to share?"),
-    h("p", {}, "This sends only your answers from “" + sit.title + "” to the laptop. You can add to them and send again any time."),
+function writing(sit, body){
+  const me = state.me, msg = h("p", {className:"note", role:"status"});
+  body.append(h("p", {className:"note"}, "Just for you, for now. Nothing leaves this device until you send it. Skip anything you like, and if eight questions feels like a lot, pick the four that speak to you."));
+  if(sit.lookBack) body.append(h("p", {}, h("a", {href:"#all"}, "Look back over what you've dreamed so far")),
+    h("p", {className:"note"}, "Two more questions are for answering together, so you'll see those when you share."));
+  sit.questions.filter(q => !q.together).forEach(q => body.append(question(q, me, box(q.id+"."+me, "Your answer", true))));
+  body.append(h("div", {className:"cover"}, h("h2", {}, "Finished writing?"),
+    h("p", {}, "Pick one device to share on. Whoever's on the other one sends their answers across. Only “" + sit.title + "” is sent."),
     h("div", {className:"row"}, btn("Send my answers", () => sendAnswers(sit, msg), "main"),
-      btn("Copy instead", async () => { msg.textContent = await copyText(pack(sit)) ? "Copied. Paste it into a message to the laptop." : "Couldn't copy. Try Send my answers."; })), msg));
-  return body;
+      btn("Add " + name(other()) + "'s answers", openAdd),
+      btn("Copy mine instead", async () => { msg.textContent = await copyText(pack(sit)) ? "Copied. Paste it into a message to " + name(other()) + "." : "Couldn't copy. Try Send my answers."; })), msg));
+}
+function sharing(sit, body){
+  body.append(h("p", {className:"note"}, name("a") + " shares first, then " + name("b") + ". Start your response with “What I love about that is…”"));
+  sit.questions.forEach(q => body.append(question(q, null,
+    !q.together && box(q.id+".a", name("a")), !q.together && box(q.id+".b", name("b")),
+    q.parts ? [h("p", {className:"area wide"}, "Together"), q.parts.map((p,i) => box(q.id+".t"+i, p))] : box(q.id+".t", "Together", true))));
+  body.append(question({q:"What's one thing you loved hearing today?"}, null, box(sit.id+"close.a", name("a")), box(sit.id+"close.b", name("b"))),
+    h("div", {className:"walk"}, h("p", {className:"area"}, "For your walk"), h("h3", {}, sit.walk), box(sit.id+"walk.t", "Anything worth remembering from the walk", true)),
+    h("p", {className:"note", style:"margin-top:1.5rem"}, "Before you finish, save a backup using the button at the bottom."));
 }
 
-/* ---------- phone to laptop ----------
+/* ---------- device to device ----------
    One sit from one person, encoded so it can't be read at a glance in a
    message preview. This is not encryption. */
 const MARK = "DREAMAGAIN1:";
 function pack(sit){
   const answers = {};
-  for(const k in state.answers) if(k.startsWith(sit.id) && k.endsWith(".a") && val(k)) answers[k] = state.answers[k];
-  const bytes = new TextEncoder().encode(JSON.stringify({sit:sit.id, name:state.names.a.trim(), answers}));
+  for(const k in state.answers) if(k.startsWith(sit.id + "q") && k.endsWith("." + state.me) && val(k)) answers[k] = state.answers[k];
+  const bytes = new TextEncoder().encode(JSON.stringify({sit:sit.id, who:state.me, answers}));
   return MARK + btoa(Array.from(bytes, b => String.fromCharCode(b)).join("")) + ":END";
 }
 function unpack(text){
   const m = text.replace(/\s/g, "").match(/DREAMAGAIN1:([A-Za-z0-9+/=]+):END/); if(!m) return null;
   try{
     const d = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]), c => c.charCodeAt(0))));
-    const sit = SITS.find(s => s.id === d.sit); if(!sit) return null;
+    const sit = SITS.find(s => s.id === d.sit); if(!sit || (d.who !== "a" && d.who !== "b")) return null;
     const answers = {};
-    sit.questions.forEach(q => { const k = q.id + ".a"; if(typeof d.answers[k] === "string") answers[k] = d.answers[k]; });
-    return {sit, name:String(d.name || ""), answers};
+    sit.questions.forEach(q => { const k = q.id + "." + d.who; if(typeof d.answers[k] === "string") answers[k] = d.answers[k]; });
+    return {sit, who:d.who, answers};
   }catch(e){ return null; }
 }
 async function sendAnswers(sit, msg){
@@ -368,22 +369,22 @@ async function sendAnswers(sit, msg){
     try{ await navigator.share({files:[file]}); msg.textContent = "Handed over to your sharing app."; return; }
     catch(e){ if(e.name === "AbortError"){ msg.textContent = "Not sent. Your answers are still here."; return; } }
   }
-  download(file, file.name); msg.textContent = "Saved to your Downloads as " + file.name + ". Attach it to a message to the laptop.";
+  download(file, file.name); msg.textContent = "Saved to your Downloads as " + file.name + ". Attach it to a message to " + name(other()) + ".";
 }
-function openAdd(){ $("addText").value = ""; $("addMsg").textContent = ""; $("add").showModal(); }
+function openAdd(){ $("addText").value = ""; $("addMsg").textContent = ""; $("addT").textContent = "Add " + name(other()) + "'s answers"; $("add").showModal(); }
 function receive(text){
   const d = unpack(text);
   if(!d){ $("addMsg").textContent = "Those don't look like complete Dream Again answers. Try sending them again, or use the file instead."; return; }
-  const keys = d.sit.questions.map(q => q.id + ".a");
+  if(d.who === state.me){ $("addMsg").textContent = "Those are " + name(state.me) + "'s own answers. Check that each device has the names in the same order and the right person chosen on the Start page."; return; }
+  const keys = d.sit.questions.map(q => q.id + "." + d.who);
   const put = () => {
     keys.forEach(k => delete state.answers[k]); Object.assign(state.answers, d.answers);
-    if(!state.names.a.trim()) state.names.a = d.name;
-    mode = null; save(); render();
-    ask("Answers added", name("a") + "'s answers for “" + d.sit.title + "” are in, and hidden until you choose Share together.", "OK", () => {});
+    mode = "mine"; save(); render();
+    ask("Answers added", name(d.who) + "'s answers for “" + d.sit.title + "” are in, and hidden until you choose Share together.", "OK", () => {});
   };
   $("add").close();
   if(keys.some(k => val(k) && val(k) !== (d.answers[k] || "").trim()))
-    ask("Replace the earlier answers?", "There are already answers from " + name("a") + " for “" + d.sit.title + "” here. The new ones will replace them.", "Replace them", put);
+    ask("Replace the earlier answers?", "There are already answers from " + name(d.who) + " for “" + d.sit.title + "” here. The new ones will replace them.", "Replace them", put);
   else put();
 }
 $("addFile").onclick = () => $("addPick").click();
@@ -418,7 +419,7 @@ async function copy(b){
   b.textContent = await copyText(asText()) ? "Copied" : "Couldn't copy. Try Print instead."; setTimeout(() => b.textContent = "Copy as text", 2500);
 }
 function allPage(){
-  if(!summaryOpen && !PHONE) return [h("div", {className:"cover"}, h("h2", {}, "Ready to see it all?"),
+  if(!summaryOpen && SITS.some(hasOther)) return [h("div", {className:"cover"}, h("h2", {}, "Ready to see it all?"),
     h("p", {}, "This page shows everything you've both written, including answers you haven't shared yet."),
     btn("Show everything", () => { summaryOpen = true; render(); }, "main"))];
   const data = collect();
@@ -444,17 +445,24 @@ $("file").onchange = async e => {
   const f = e.target.files[0]; e.target.value = ""; if(!f) return;
   let d = null; try{ d = clean(JSON.parse(await f.text())); }catch(err){}
   if(!d) return ask("That isn't a Dream Again backup", "Look for a file starting with “dream-again-backup”, usually in your Downloads folder. Nothing has changed.", "OK", () => {});
-  const put = () => { state = d; mode = null; summaryOpen = false; save(); render(); };
+  const put = () => { if(state.me) d.me = state.me; state = d; mode = "mine"; summaryOpen = false; save(); render(); };
   if(!Object.values(state.answers).some(x => x.trim())) return put();
   ask("Replace what's here now?", "Loading this backup replaces every answer currently on this page. If you're unsure, cancel and save a backup first.", "Replace with backup", put);
 };
 
-addEventListener("hashchange", () => { mode = null; covered = false; summaryOpen = false; render(); scrollTo(0,0); $("title").focus({preventScroll:true}); });
+addEventListener("hashchange", () => { readNames(); mode = "mine"; covered = false; summaryOpen = false; render(); scrollTo(0,0); $("title").focus({preventScroll:true}); });
 addEventListener("storage", e => { if(e.key === KEY && e.newValue){ try{ state = clean(JSON.parse(e.newValue)) || state; render(); status(); }catch(x){} } });
 addEventListener("resize", () => document.querySelectorAll("textarea").forEach(grow));
-render(); save();
+/* A link ending in #names=First,Second fills in the names. The part after #
+   stays in the browser and is never sent to the website. */
+function readNames(){
+  const m = location.hash.match(/^#names=([^,]+),(.+)$/); if(!m) return;
+  if(!state.names.a.trim() && !state.names.b.trim()) try{ state.names = {a:decodeURIComponent(m[1]), b:decodeURIComponent(m[2])}; save(); }catch(e){}
+  history.replaceState(null, "", "#home");
+}
+readNames(); render(); save();
 
-if(PHONE){
+if(WEB){
   document.head.append(h("link", {rel:"manifest", href:"manifest.webmanifest"}));
   navigator.storage?.persist?.();
   navigator.serviceWorker?.register("sw.js").then(() => navigator.serviceWorker.ready).then(() => { offlineReady = true; save(); }).catch(() => {});
